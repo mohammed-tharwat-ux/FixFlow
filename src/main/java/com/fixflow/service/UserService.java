@@ -34,7 +34,17 @@ public class UserService {
      * Registers a new user in the system after validating inputs and checking uniqueness.
      */
     public User registerUser(String fullName, String username, String email, String rawPassword, Role role) {
+        return registerUser(fullName, username, email, null, rawPassword, role);
+    }
+
+    /**
+     * Registers a new user with an optional/validated phone number.
+     */
+    public User registerUser(String fullName, String username, String email, String phoneNumber, String rawPassword, Role role) {
         userValidator.validateRegistration(fullName, username, email, rawPassword, role);
+        if (phoneNumber != null && !phoneNumber.trim().isEmpty()) {
+            userValidator.validatePhoneNumber(phoneNumber);
+        }
 
         String normalizedUsername = username.trim();
         String normalizedEmail = email.trim().toLowerCase();
@@ -53,6 +63,7 @@ public class UserService {
                 .fullName(fullName.trim())
                 .username(normalizedUsername)
                 .email(normalizedEmail)
+                .phoneNumber(phoneNumber != null && !phoneNumber.trim().isEmpty() ? phoneNumber.trim() : null)
                 .passwordHash(passwordHash)
                 .role(role)
                 .status(UserStatus.ACTIVE)
@@ -61,6 +72,25 @@ public class UserService {
                 .build();
 
         return userRepository.save(newUser);
+    }
+
+    /**
+     * Resets a user's password given their username or registered email.
+     */
+    public User resetPassword(String usernameOrEmail, String newRawPassword) {
+        if (usernameOrEmail == null || usernameOrEmail.trim().isEmpty()) {
+            throw new ValidationException("Username or email cannot be empty");
+        }
+        userValidator.validatePassword(newRawPassword);
+
+        String query = usernameOrEmail.trim();
+        User user = userRepository.findByUsername(query)
+                .or(() -> userRepository.findByEmail(query.toLowerCase()))
+                .orElseThrow(() -> new UserNotFoundException("No account found with username or email: " + query));
+
+        user.setPasswordHash(passwordHasher.hash(newRawPassword));
+        user.setUpdatedAt(LocalDateTime.now());
+        return userRepository.update(user);
     }
 
     /**

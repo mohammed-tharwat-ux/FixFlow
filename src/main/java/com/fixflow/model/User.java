@@ -13,6 +13,7 @@ public class User {
     private String fullName;
     private String username;
     private String email;
+    private String phoneNumber;
     private String passwordHash;
     private Role role;
     private UserStatus status;
@@ -24,10 +25,16 @@ public class User {
 
     public User(Long id, String fullName, String username, String email, String passwordHash,
                 Role role, UserStatus status, LocalDateTime createdAt, LocalDateTime updatedAt) {
+        this(id, fullName, username, email, null, passwordHash, role, status, createdAt, updatedAt);
+    }
+
+    public User(Long id, String fullName, String username, String email, String phoneNumber, String passwordHash,
+                Role role, UserStatus status, LocalDateTime createdAt, LocalDateTime updatedAt) {
         this.id = id;
         this.fullName = fullName;
         this.username = username;
         this.email = email;
+        this.phoneNumber = phoneNumber;
         this.passwordHash = passwordHash;
         this.role = role;
         this.status = status != null ? status : UserStatus.ACTIVE;
@@ -44,6 +51,7 @@ public class User {
             this.fullName = other.fullName;
             this.username = other.username;
             this.email = other.email;
+            this.phoneNumber = other.phoneNumber;
             this.passwordHash = other.passwordHash;
             this.role = other.role;
             this.status = other.status;
@@ -84,6 +92,14 @@ public class User {
 
     public void setEmail(String email) {
         this.email = email;
+    }
+
+    public String getPhoneNumber() {
+        return phoneNumber;
+    }
+
+    public void setPhoneNumber(String phoneNumber) {
+        this.phoneNumber = phoneNumber;
     }
 
     public String getPasswordHash() {
@@ -141,6 +157,7 @@ public class User {
         private String fullName;
         private String username;
         private String email;
+        private String phoneNumber;
         private String passwordHash;
         private Role role = Role.USER;
         private UserStatus status = UserStatus.ACTIVE;
@@ -164,6 +181,11 @@ public class User {
 
         public Builder email(String email) {
             this.email = email;
+            return this;
+        }
+
+        public Builder phoneNumber(String phoneNumber) {
+            this.phoneNumber = phoneNumber;
             return this;
         }
 
@@ -193,7 +215,7 @@ public class User {
         }
 
         public User build() {
-            return new User(id, fullName, username, email, passwordHash, role, status, createdAt, updatedAt);
+            return new User(id, fullName, username, email, phoneNumber, passwordHash, role, status, createdAt, updatedAt);
         }
     }
 
@@ -222,6 +244,7 @@ public class User {
                 ", fullName='" + fullName + '\'' +
                 ", username='" + username + '\'' +
                 ", email='" + email + '\'' +
+                ", phoneNumber='" + phoneNumber + '\'' +
                 ", passwordHash='[PROTECTED]'" +
                 ", role=" + role +
                 ", status=" + status +

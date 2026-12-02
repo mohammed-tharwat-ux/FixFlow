@@ -365,5 +365,17 @@ class UserValidatorTest {
         void shouldRejectNullUserEntity() {
             assertThrows(ValidationException.class, () -> validator.validateUser(null));
         }
+
+        @Test
+        @DisplayName("Validate valid phone numbers")
+        void shouldValidatePhoneNumbers() {
+            assertDoesNotThrow(() -> validator.validatePhoneNumber("+1 555-0199"));
+            assertDoesNotThrow(() -> validator.validatePhoneNumber("01012345678"));
+            assertDoesNotThrow(() -> validator.validatePhoneNumber("+20 10 1234 5678"));
+            assertThrows(ValidationException.class, () -> validator.validatePhoneNumber(null));
+            assertThrows(ValidationException.class, () -> validator.validatePhoneNumber(""));
+            assertThrows(ValidationException.class, () -> validator.validatePhoneNumber("123")); // too short
+            assertThrows(ValidationException.class, () -> validator.validatePhoneNumber("abc-phone-xyz"));
+        }
     }
 }

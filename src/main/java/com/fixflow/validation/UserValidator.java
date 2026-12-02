@@ -137,4 +137,17 @@ public class UserValidator {
             throw new ValidationException("User status cannot be null");
         }
     }
+
+    public void validatePhoneNumber(String phoneNumber) {
+        if (ValidationUtils.isNullOrBlank(phoneNumber)) {
+            throw new ValidationException("Phone number cannot be null or empty");
+        }
+        String trimmed = phoneNumber.trim();
+        if (trimmed.length() < 7 || trimmed.length() > 20) {
+            throw new ValidationException("Phone number must be between 7 and 20 characters");
+        }
+        if (!ValidationUtils.isValidPhoneNumber(trimmed)) {
+            throw new ValidationException("Phone number format is invalid: " + phoneNumber);
+        }
+    }
 }

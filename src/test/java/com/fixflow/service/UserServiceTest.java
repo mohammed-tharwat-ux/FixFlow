@@ -277,5 +277,25 @@ class UserServiceTest {
 
             assertThrows(ValidationException.class, () -> userService.getUsersByRole(null));
         }
+
+        @Test
+        @DisplayName("Register user with valid phone number and reset password")
+        void shouldRegisterWithPhoneAndResetPassword() {
+            User registered = userService.registerUser(
+                    "Sarah Connor", "sarah_c", "sarah@fixflow.com", "+1 555-0199", "P@ssw0rd123", Role.USER);
+            assertEquals("+1 555-0199", registered.getPhoneNumber());
+
+            // Reset password by username
+            User resetUser = userService.resetPassword("sarah_c", "NewP@ssword2026!");
+            assertTrue(passwordHasher.matches("NewP@ssword2026!", resetUser.getPasswordHash()));
+
+            // Reset password by email
+            User resetUserByEmail = userService.resetPassword("sarah@fixflow.com", "EvenNewerP@ss1!");
+            assertTrue(passwordHasher.matches("EvenNewerP@ss1!", resetUserByEmail.getPasswordHash()));
+
+            // Invalid user throws UserNotFoundException
+            assertThrows(UserNotFoundException.class, () -> userService.resetPassword("non_existent", "NewP@ssword2026!"));
+            assertThrows(ValidationException.class, () -> userService.resetPassword("", "NewP@ssword2026!"));
+        }
     }
 }

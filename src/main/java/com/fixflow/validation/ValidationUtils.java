@@ -33,6 +33,9 @@ public final class ValidationUtils {
     private static final Pattern PASSWORD_DIGIT_PATTERN = Pattern.compile(".*\\d.*");
     private static final Pattern PASSWORD_SPECIAL_PATTERN = Pattern.compile(".*[!@#$%^&*()_+\\-=\\[\\]{};':\"\\\\|,.<>\\/?].*");
 
+    // Phone number pattern: allows optional '+', digits, spaces, hyphens, parentheses, dots
+    private static final Pattern PHONE_PATTERN = Pattern.compile("^\\+?[0-9\\s\\-().]{7,20}$");
+
     private ValidationUtils() {
         // Prevent instantiation
     }
@@ -88,5 +91,17 @@ public final class ValidationUtils {
                 && PASSWORD_LOWERCASE_PATTERN.matcher(password).matches()
                 && PASSWORD_DIGIT_PATTERN.matcher(password).matches()
                 && PASSWORD_SPECIAL_PATTERN.matcher(password).matches();
+    }
+
+    public static boolean isValidPhoneNumber(String phone) {
+        if (isNullOrBlank(phone)) {
+            return false;
+        }
+        String trimmed = phone.trim();
+        if (!PHONE_PATTERN.matcher(trimmed).matches()) {
+            return false;
+        }
+        long digits = trimmed.chars().filter(Character::isDigit).count();
+        return digits >= 7 && digits <= 15;
     }
 }

@@ -1,0 +1,16 @@
+target/
+*.class
+*.jar
+lib/
+data/
+*.mv.db
+*.trace.db
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+*.log
+.env
+*.env

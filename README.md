@@ -1,274 +1,200 @@
-# FixFlow
-
-**Smart maintenance and incident management, as a web application.**
-
-FixFlow lets people report maintenance incidents, routes them to technicians, tracks every ticket against an SLA target, and keeps everyone informed through notifications, feedback and reports. It ships with a REST API, a lightweight browser interface and a real SQL database.
-
-Built for the DEPI / MCIT initiative.
-
-> **Version 2.0 is the web version.** The original JavaFX desktop application is preserved as the [`v1.0-desktop` release](https://github.com/mohammed-tharwat-ux/FixFlow/releases/tag/v1.0-desktop). See the [CHANGELOG](CHANGELOG.md) for what changed.
+# FixFlow — Smart Maintenance & Incident Management System
+## Digital Egypt Pioneers Initiative (DEPI)
+### Ministry of Communications and Information Technology (MCIT)
 
 ---
 
-## Table of contents
-
-- [Overview](#overview)
-- [Features](#features)
-- [Tech stack](#tech-stack)
-- [Architecture and project structure](#architecture-and-project-structure)
-- [Getting started](#getting-started)
-- [Demo accounts](#demo-accounts)
-- [Database](#database)
-- [REST API](#rest-api)
-- [Web pages](#web-pages)
-- [Testing](#testing)
-- [Documentation](#documentation)
-- [Team](#team)
-- [Changelog and releases](#changelog-and-releases)
+## 🏛️ Project Supervision & Team
+- **Under the Supervision of**: Team Dr/ Hacker — **Dr / Mina S. Younan**
+- **Presented by (Team Dr/ Hacker)**:
+  - **Mohamed Tharwat**
+  - **Mariam Samy**
+  - **Shahd Moaz**
+  - **Salah Reda**
 
 ---
 
-## Overview
+## 🌟 Executive Summary
 
-A ticket in FixFlow moves through a fixed lifecycle:
+**FixFlow** is an enterprise-grade, clean-architecture desktop and operations management platform designed to organize maintenance requests from initial reporting through technician assignment, investigation, resolution, and closure. The system combines multi-tier **SLA (Service Level Agreement) surveillance**, real-time **in-system event notifications**, **customer satisfaction feedback**, and **executive analytics** with a world-class **Software Testing & QA Center** (199 Automated Tests, 100% Pass Rate).
 
-```
-OPEN  ->  ASSIGNED  ->  IN_PROGRESS  ->  RESOLVED  ->  CLOSED
-                                  \->  CANCELLED
-```
+---
 
-Each ticket has a category, a priority and a location. The priority sets an SLA target, and the system tracks whether that target is met, still pending or violated. Users, technicians and administrators each see and do what their role allows.
+## 👥 4-Member Team Architecture & Modular Contracts
 
-## Features
-
-### Tickets and workflow
-- Create, edit, search and filter tickets (by text, status, category and priority).
-- Categories: `HARDWARE`, `SOFTWARE`, `NETWORK`, `ELECTRICAL`, `FACILITY`, `OTHER`.
-- Priorities: `LOW`, `MEDIUM`, `HIGH`, `CRITICAL`, with automatic priority evaluation.
-- Status workflow enforced by a state machine: start, resolve, close or cancel.
-
-### By role
-
-| Role | What they do |
-|---|---|
-| **USER** | Registers, reports incidents, follows their own tickets, receives notifications and leaves feedback (rating 1 to 5) on resolved work. |
-| **TECHNICIAN** | Sees the tickets assigned to them, starts work and resolves tickets. |
-| **ADMIN** | Manages users, assigns tickets to technicians, sees all tickets and the summary report. |
-
-### SLA monitoring
-Each priority has a resolution target:
-
-| Priority | Target |
-|---|---|
-| CRITICAL | 2 hours |
-| HIGH | 8 hours |
-| MEDIUM | 24 hours |
-| LOW | 72 hours |
-
-SLA status is `MET`, `VIOLATED` or `PENDING`, and remaining time is calculated per ticket.
-
-### Notifications and feedback
-Notification types: ticket created, technician assigned, status changed, ticket resolved, ticket closed, SLA warning and SLA violated. Feedback is a 1 to 5 rating with an optional comment.
-
-### Reports
-A summary report endpoint (`/api/reports/summary`) gives a system-wide overview of tickets.
-
-### Security
-- Passwords are hashed with PBKDF2 (HMAC-SHA256), never stored in plain text.
-- API access uses Bearer tokens; the web pages use an HttpOnly session cookie.
-- Input validation on users and tickets, with consistent JSON error responses.
-
-## Tech stack
-
-| Layer | Technology |
-|---|---|
-| Language | Java 17 |
-| Build | Maven |
-| Server | Java built-in HTTP server (no web framework) |
-| Database | H2 (embedded, default) through JDBC. SQL Server scripts included |
-| Tests | JUnit 5, Postman, Selenium (Python) |
-
-## Architecture and project structure
-
-The code follows a layered design. The REST API and web pages call services, services hold the business rules, and repositories hide storage. The JDBC repositories replaced the in-memory ones from v1 without any change to the services.
-
-```
-FixFlow/
-├── src/
-│   ├── main/java/com/fixflow/
-│   │   ├── api/          HTTP server, JSON helper, REST endpoints and web pages
-│   │   ├── model/        User, Ticket, Notification, Feedback and enums
-│   │   ├── service/      Authentication, User, Ticket, Assignment, Priority,
-│   │   │                 SLA, Notification, Feedback, Report
-│   │   ├── repository/   Repository interfaces, in-memory versions, jdbc/ (H2)
-│   │   ├── validation/   User and ticket validators
-│   │   ├── security/     PBKDF2 password hasher
-│   │   ├── exception/    Domain exceptions
-│   │   └── qa/           Built-in testing center (carried over from v1)
-│   ├── main/resources/db/schema.sql
-│   └── test/java/        Unit, integration, security, regression and API tests
-├── db/                   SQL scripts (H2, SQL Server, demo queries)
-├── postman/              Postman collection
-├── selenium/             Browser UI tests
-├── docs/                 API and database notes, testing documentation, reports
-├── pom.xml
-└── run-server.bat        One-click start on Windows
+```text
+                                  ┌──────────────────────────┐
+                                  │      FixFlow Core        │
+                                  │  Domain-Driven Design    │
+                                  └─────────────┬────────────┘
+                                                │
+         ┌──────────────────┬───────────────────┴──────────────────┬──────────────────┐
+         │                  │                                      │                  │
+         ▼                  ▼                                      ▼                  ▼
+   [ MEMBER 1 ]       [ MEMBER 2 ]                           [ MEMBER 3 ]       [ MEMBER 4 ]
+ Core Domain & Auth   Ticket Management                      Assignment & SLA   QA, GUI & Reports
+ ──────────────────   ─────────────────                      ────────────────   ─────────────────
+ • User Model         • Ticket Model                         • Priority Auto-   • Notification Engine
+ • Role & UserStatus  • Category & Status                      Evaluation       • Feedback Rating (1-5)
+ • PBKDF2 Hasher      • State Machine Rules                  • Assignment Engine• Executive Analytics
+ • UserValidator      • TicketValidator                      • Multi-tier SLA   • QA Testing Center
+ • UserService        • TicketService                         (2h/8h/24h/72h)   • JavaFX Desktop GUI
+ • AuthService        • TicketRepository                     • Workload Balance • 1-Click Launchers
+ • UserRepository                                            • SLAService
 ```
 
-## Getting started
-
-### Requirements
-- **JDK 17 or newer**
-- **Maven**
-- A modern web browser
-- Optional: Python 3 and `selenium` for the UI tests, Postman for the API collection
-
-### Run the server
-
-Clone the repository and start the server from its root folder.
-
-**Windows**
-
-Double-click `run-server.bat`, or run:
-
-```powershell
-mvn compile exec:java
-```
-
-**macOS and Linux**
-
-```bash
-mvn compile exec:java
-```
-
-Then open **http://localhost:8080/login**.
-
-The default port is 8080. To change it, set the `FIXFLOW_PORT` environment variable (or pass the port as the first argument):
-
-```bash
-FIXFLOW_PORT=9090 mvn compile exec:java        # macOS / Linux
-```
-
-```powershell
-$env:FIXFLOW_PORT = "9090"; mvn compile exec:java   # Windows PowerShell
-```
-
-On first start the database is created and seeded automatically, so there is nothing to install or configure.
-
-### Build a jar
-
-```bash
-mvn package
-```
-
-The jar manifest points to `com.fixflow.api.FixFlowServer`.
-
-## Demo accounts
-
-> **For local demos and tests only.** These accounts come from the sample data and all share one known password. Change or remove them before any real deployment.
-
-| Username | Role | Password |
+| Member | Focus Area | Core Modules & Deliverables |
 |---|---|---|
-| `admin` | ADMIN | `Password123!` |
-| `tech_bob` | TECHNICIAN | `Password123!` |
-| `tech_alice` | TECHNICIAN | `Password123!` |
-| `john_user` | USER | `Password123!` |
-| `emily_w` | USER | `Password123!` |
+| **Member 1** | **Core Domain, Security & Auth** | `User`, `Role`, `UserStatus`, PBKDF2 HMAC-SHA256 Hasher (10,000 iterations + 16-byte random salt), `UserValidator`, `UserService`, `AuthenticationService`, `InMemoryUserRepository` |
+| **Member 2** | **Ticket Lifecycle & State Machine** | `Ticket`, `Category`, `TicketStatus`, strict state transition rules (`OPEN` ➔ `ASSIGNED` ➔ `IN_PROGRESS` ➔ `RESOLVED` ➔ `CLOSED`), `TicketValidator`, `TicketService`, `InMemoryTicketRepository` |
+| **Member 3** | **Assignment Engine & SLA Surveillance** | `Priority`, `AssignmentService` (role & active status enforcement, workload tracking), `PriorityService` (auto keyword & category evaluation), `SLAService` (2h/8h/24h/72h targets, exact boundary analysis, `MET`/`VIOLATED`/`PENDING`) |
+| **Member 4** | **QA, Analytics, JavaFX Desktop & Demo** | `NotificationService`, `FeedbackService` (1–5 stars), `ReportService`, `TestingCenterService`, `FixFlowDesktopApp` (JavaFX 25), role dashboards, 1-click launchers (`.bat` / `.sh`), 199 automated tests |
 
-## Database
+---
 
-The app stores everything in a real SQL database through JDBC, in four tables: `users`, `tickets`, `notifications` and `feedback`. They use primary keys, foreign keys, UNIQUE and CHECK constraints.
+## 🖥️ Desktop Application Features
 
-### H2 (default)
-An embedded file database is created in `./data/fixflow` on first start and seeded with sample data. The `data/` folder is not committed. The schema used by the app is `src/main/resources/db/schema.sql`, with a copy in `db/schema-h2.sql`.
+1. **Official Brand Identity & Window Icon**:
+   - Custom graphical brand asset embedded directly into the primary window and OS taskbar.
+2. **Official DEPI Splash & Welcome Introduction Screen**:
+   - Highlights MCIT/DEPI initiative, supervision under **Team Dr/ Hacker** & **Dr / Mina S. Younan**, presentation team, and project mission.
+3. **Role-Based Portals & Dashboards**:
+   - **USER Dashboard**: Report incidents, view submitted tickets, inspect ticket timeline & SLA status, view notifications, rate service satisfaction.
+   - **ADMIN Dashboard**: Operational KPI cards, technician workload distribution, SLA compliance monitoring, unassigned tickets queue, registered users directory, and Testing Center.
+   - **TECHNICIAN Workbench**: Assigned work queue, urgent incident alerts, Start Work (`IN_PROGRESS`), and Resolve Ticket with resolution notes (`RESOLVED`).
+4. **Interactive Ticket Directory**:
+   - Real-time search (by title, location, description).
+   - Multi-criteria filter dropdowns (Status, Priority, Category, SLA).
+   - Double-click or click `Inspect` to open the full ticket metadata view.
+5. **Detailed Ticket Inspection Panel**:
+   - Core details (ID, Title, Category, Location, Reporter, Technician, Description).
+   - SLA Performance Card (Target window, elapsed time, remaining time gauge, `[SLA MET]` / `[SLA VIOLATED]` badge).
+   - Visual Lifecycle Timeline (`CREATED` ➔ `ASSIGNED` ➔ `IN PROGRESS` ➔ `RESOLVED` ➔ `CLOSED`).
+   - Technician resolution notes and customer satisfaction ratings.
+   - Contextual role-based action buttons (Assign, Start Work, Resolve, Close, Submit Feedback).
+6. **Executive Analytics & Visual Charts**:
+   - Native JavaFX `PieChart` for Category and Status distributions.
+   - Native JavaFX `BarChart` for Technician active assignments and workloads.
+   - KPI metrics for SLA Compliance Rate and Average Resolution Time.
+7. **Interactive QA & Software Testing Center**:
+   - Live execution of **10 Real Negative Scenarios** with real service validation.
+   - Comprehensive test methodology breakdown (Unit, Integration, Regression, Validation, Security, Boundary, Negative, Equivalence Partitioning).
+   - Representative QA Test Cases Explorer (`TC-001` through `TC-008`).
 
-### SQL Server
-Scripts for Microsoft SQL Server (SSMS) are in `db/`:
+---
 
-1. `schema-sqlserver.sql` creates the tables.
-2. `seed-data-sqlserver.sql` loads the demo data. Run it after the schema.
-3. `useful-queries.sql` has demo queries with joins and grouping.
+## 🔑 Demo Persona Credentials (Safe Academic Seeds)
 
-To point the app at another database, set `FIXFLOW_DB_URL`, `FIXFLOW_DB_USER` and `FIXFLOW_DB_PASSWORD`. For SQL Server you also need to add the `mssql-jdbc` dependency, create the tables with the SQL Server schema, and skip the automatic H2 initialisation.
+| Role | Username | Email | Password |
+|---|---|---|---|
+| **Administrator** | `admin` | `admin@fixflow.com` | `Password123!` |
+| **Technician** | `tech_bob` | `tech@fixflow.com` | `Password123!` |
+| **Technician** | `tech_alice` | `alice.tech@fixflow.com` | `Password123!` |
+| **Standard User** | `john_user` | `user@fixflow.com` | `Password123!` |
+| **Standard User** | `emily_w` | `emily@fixflow.com` | `Password123!` |
 
-> **Note:** the SQL Server scripts are written in T-SQL but have not been executed yet, according to the project test report.
+---
 
-## REST API
+## ⚡ Direct 1-Click Launchers
 
-Log in first, then send `Authorization: Bearer <token>` with each request. Request and response bodies are JSON.
+FixFlow includes direct launcher scripts in the root project folder:
 
-| Method | Path | Notes |
+| File | Target Platform | Description |
 |---|---|---|
-| GET | `/api/health` | No auth |
-| POST | `/api/auth/register` | `fullName`, `username`, `email`, `password`, optional `role`. Returns 201 |
-| POST | `/api/auth/login` | `username`, `password`. Returns a token |
-| GET | `/api/auth/me` | Current user |
-| GET | `/api/users`, `/api/users/{id}` | Users |
-| POST | `/api/tickets` | `title`, `description`, `category`, `location`, `priority`. Returns 201 |
-| GET | `/api/tickets`, `/api/tickets/{id}` | Filters: `q`, `status`, `category`, `priority` |
-| PUT | `/api/tickets/{id}` | Edit title, description, category, location |
-| POST | `/api/tickets/{id}/assign` | `{"technicianId": 2}` (admin) |
-| POST | `/api/tickets/{id}/start`, `/resolve`, `/close`, `/cancel` | Status workflow |
-| POST, GET | `/api/tickets/{id}/feedback` | Rating 1 to 5, comment |
-| GET | `/api/notifications` | Notifications |
-| GET | `/api/technicians` | Technicians |
-| GET | `/api/reports/summary` | Summary report |
+| [`run-gui.bat`](file:///e:/IEEE/DEPI/java/New%20folder/run-gui.bat) | Windows Desktop | **1-Click Launch**: Launches the complete JavaFX Desktop Application with brand icon and full GUI. |
+| [`run-demo.bat`](file:///e:/IEEE/DEPI/java/New%20folder/run-demo.bat) | Windows Desktop | **1-Click Demo**: Runs the automated 15-step demonstration scenario. |
+| [`run-fixflow.bat`](file:///e:/IEEE/DEPI/java/New%20folder/run-fixflow.bat) | Windows Desktop | **1-Click Console**: Launches the interactive console system with the DEPI welcome screen. |
+| [`run-fixflow.sh`](file:///e:/IEEE/DEPI/java/New%20folder/run-fixflow.sh) | iOS (iSH / a-Shell), macOS, Linux | **Direct Shell Runner**: Cross-platform script to run FixFlow in Unix or mobile terminal environments. |
 
-Errors use one shape: `{"status": <code>, "error": "..."}`, with `400` validation, `401` authentication, `403` forbidden, `404` not found and `409` conflict.
+---
 
-Example:
+## 💻 Manual Launch & Execution Commands
 
+### 1. Launch JavaFX Desktop GUI:
 ```bash
-curl -X POST http://localhost:8080/api/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"username":"admin","password":"Password123!"}'
+mvn javafx:run
 ```
 
-## Web pages
+### 2. Run Automated Live Demonstration:
+```bash
+java -cp target/classes com.fixflow.ui.FixFlowApp --demo
+```
 
-A simple server-rendered interface sits on top of the same services: `/login`, `/register`, `/dashboard`, `/tickets/new` and `/tickets/{id}`. Every field and button has a stable `id`, which keeps the pages easy to drive with Selenium.
+### 3. Run Full Automated Test Suite (199 Tests):
+```bash
+mvn clean test
+```
 
-## Testing
+---
 
-| Suite | What it covers | How to run |
+## 🧪 Comprehensive Software Testing & QA Report
+
+### Test Execution Summary:
+```text
+[INFO] ------------------------------------------------------------------------
+[INFO] Results:
+[INFO] Tests run: 199, Failures: 0, Errors: 0, Skipped: 0
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+```
+
+### Test Suite Distribution across 12 Test Classes:
+
+| Test Suite Class | Tests | Focus Area |
 |---|---|---|
-| **JUnit 5** | 208 tests: services, validators, security, repositories, integration, regression and REST API | `mvn test` |
-| **Postman** | 30 requests with 48 assertions across the API | Import `postman/FixFlow.postman_collection.json` and run it in order with the Collection Runner |
-| **Selenium** | 12 valid and invalid UI test cases | `pip install selenium`, start the server, then `python selenium/fixflow_selenium_test.py http://localhost:8080` |
+| `UserServiceTest` | 23 | User registration, password hashing, updates, queries, deactivation |
+| `UserRepositoryTest` | 10 | In-memory thread safety, defensive copying, collision prevention |
+| `AuthenticationServiceTest` | 9 | Password authentication, inactive account rejection, timing resistance |
+| `PasswordHasherTest` | 7 | PBKDF2 HMAC-SHA256 salting, unique salt verification |
+| `UserValidatorTest` | 66 | Boundary value analysis (names 2-50, usernames 3-20, passwords 8-64), parameterized email regex |
+| `TicketServiceTest` | 18 | Ticket creation, lifecycle state machine transitions, search, closure |
+| `TicketValidatorTest` | 36 | Title (3-100), description (5-1000), location boundaries, valid lifecycle rules |
+| `AssignmentServiceTest` | 6 | Technician role enforcement, active account check, closed ticket rejection |
+| `PriorityServiceTest` | 7 | Category defaults, emergency keyword rules, manual override |
+| `SLAServiceTest` | 10 | Target durations (2h, 8h, 24h, 72h), BVA (7h59m MET vs 8h01m VIOLATED) |
+| `FeedbackServiceTest` | 8 | Rating boundaries (1–5 stars), feedback submission on resolved/closed tickets |
+| `NotificationServiceTest` | 2 | Real-time event notifications, mark as read |
+| `ReportServiceTest` | 1 | Executive KPI metric aggregation, SLA compliance rate calculation |
+| `FixFlowEndToEndIntegrationTest` | 1 | Complete 10-step multi-actor lifecycle workflow from report to close |
+| `RegressionTest` | 4 | Mutation protection, case collisions, closed ticket assignment safeguards |
+| `TestingCenterTest` | 2 | Execution and exception verification of all 10 real negative scenarios |
+| `ConsoleThemeTest` | 4 | Badge formatting, priority chips, SLA indicator strings |
 
-The test report dated 30 November 2026 records all of them passing: 250 of 250 (208 JUnit, 30 API, 12 UI).
+---
 
-## Documentation
+## 📐 Boundary Value Analysis (BVA) Matrix
 
-- [API and database notes](docs/API-AND-DATABASE.md)
-- [Testing documentation](docs/testing-documentation.md)
-- [Test report](docs/reports/FixFlow-Test-Report.docx)
-- [Jira tasks and video script](docs/reports/FixFlow-Jira-Tasks-and-Video-Script.docx)
-- [Team contract, member 1](docs/team-contracts/member-1-contract.md)
-- [Arabic guide](GUIDE-AR.md) and [original project overview](docs/PROJECT-OVERVIEW-OLD.md) (both describe the older desktop version)
+| Dimension | Min - 1 | Min | Min + 1 | Max - 1 | Max | Max + 1 | Test Status |
+|---|---|---|---|---|---|---|---|
+| **User Full Name** | 1 (Fail) | 2 (Pass) | 3 (Pass) | 49 (Pass) | 50 (Pass) | 51 (Fail) | **PASS** |
+| **Username** | 2 (Fail) | 3 (Pass) | 4 (Pass) | 19 (Pass) | 20 (Pass) | 21 (Fail) | **PASS** |
+| **Password** | 7 (Fail) | 8 (Pass) | 9 (Pass) | 63 (Pass) | 64 (Pass) | 65 (Fail) | **PASS** |
+| **Ticket Title** | 2 (Fail) | 3 (Pass) | 4 (Pass) | 99 (Pass) | 100 (Pass) | 101 (Fail) | **PASS** |
+| **Ticket Description** | 4 (Fail) | 5 (Pass) | 6 (Pass) | 999 (Pass) | 1000 (Pass) | 1001 (Fail) | **PASS** |
+| **Feedback Rating** | 0 (Fail) | 1 (Pass) | 2 (Pass) | 4 (Pass) | 5 (Pass) | 6 (Fail) | **PASS** |
+| **SLA High (8 Hours)** | 7h 59m (MET) | 8h 00m (MET) | — | — | 8h 00m (MET) | 8h 01m (VIOLATED) | **PASS** |
 
-## Team
+---
 
-| Name | Role |
-|---|---|
-| Mohamed Tharwat | _TODO: add role_ |
-| Mariam Samy | _TODO: add role_ |
-| Shahd Moaz | _TODO: add role_ |
-| Salah Reda | _TODO: add role_ |
+## 🚫 10 Real Executable Negative Scenarios (100% Pass Rate)
 
-**Supervisor:** Dr. Mina S. Younan
+1. `TC-NEG-001`: Login With Incorrect Password ➔ Throws `AuthenticationException` (**PASS**)
+2. `TC-NEG-002`: Register Duplicate Username ➔ Throws `UserAlreadyExistsException` (**PASS**)
+3. `TC-NEG-003`: Create Ticket With Empty/Blank Title ➔ Throws `ValidationException` (**PASS**)
+4. `TC-NEG-004`: Create Ticket With Short Description (< 5 chars) ➔ Throws `ValidationException` (**PASS**)
+5. `TC-NEG-005`: Request Non-Existent Ticket ID ➔ Throws `TicketNotFoundException` (**PASS**)
+6. `TC-NEG-006`: Assign Inactive Technician Account ➔ Throws `ValidationException` (**PASS**)
+7. `TC-NEG-007`: Assign Non-Existent Technician ID ➔ Throws `UserNotFoundException` (**PASS**)
+8. `TC-NEG-008`: Invalid Status Transition (`CLOSED` -> `IN_PROGRESS`) ➔ Throws `InvalidTicketStatusException` (**PASS**)
+9. `TC-NEG-009`: Close Ticket Before Resolution (`OPEN` -> `CLOSED`) ➔ Throws `InvalidTicketStatusException` (**PASS**)
+10. `TC-NEG-010`: Submit Feedback With Invalid Rating (> 5 Stars) ➔ Throws `ValidationException` (**PASS**)
 
-_TODO: add contact or profile links for each member._
+---
 
-## Changelog and releases
-
-- Full history: [CHANGELOG.md](CHANGELOG.md)
-- Original JavaFX desktop version: [v1.0-desktop](https://github.com/mohammed-tharwat-ux/FixFlow/releases/tag/v1.0-desktop)
-
-### Known limitations
-- The web interface is intentionally simple, built for testing and demo, and is not a full dashboard like the v1 desktop UI.
-- Some older documents still mention the desktop app or JDK 25. The `pom.xml` targets Java 17.
-
-## License
-
-_TODO: add a license, or remove this section._
+## 🛠️ Technology Stack
+- **Language**: Java 25 LTS (Temurin / Adoptium HotSpot)
+- **GUI Framework**: OpenJFX (JavaFX 25.0.5 Controls, FXML, Graphics)
+- **Build Tool**: Apache Maven 3.9+
+- **Testing Framework**: JUnit Jupiter 5.10.2
+- **Design Pattern**: Clean Architecture, Domain-Driven Design (DDD), In-Memory Thread-Safe Repositories

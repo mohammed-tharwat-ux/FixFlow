@@ -176,25 +176,30 @@
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.04), 8, 0, 0, 2);
 }
 
+.card .label {
+    -fx-text-fill: #0f172a;
+}
+
 .card-stat {
     -fx-background-color: #ffffff;
     -fx-background-radius: 10px;
-    -fx-padding: 16px 20px;
+    -fx-padding: 14px 18px;
     -fx-border-color: #e2e8f0;
     -fx-border-radius: 10px;
     -fx-border-width: 1px;
-    -fx-pref-width: 180px;
+    -fx-pref-width: 220px;
+    -fx-min-width: 205px;
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.03), 6, 0, 0, 1);
 }
 
 .stat-value {
-    -fx-font-size: 26px;
+    -fx-font-size: 24px;
     -fx-font-weight: 800;
     -fx-text-fill: #0f172a;
 }
 
 .stat-label {
-    -fx-font-size: 12px;
+    -fx-font-size: 11px;
     -fx-font-weight: 700;
     -fx-text-fill: #475569;
     -fx-text-transform: uppercase;
@@ -590,9 +595,15 @@
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.4), 8, 0, 0, 2);
 }
 
+.theme-dark .card .label {
+    -fx-text-fill: #f8fafc;
+}
+
 .theme-dark .card-stat {
     -fx-background-color: #111827;
     -fx-border-color: #1f2937;
+    -fx-pref-width: 220px;
+    -fx-min-width: 205px;
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 6, 0, 0, 1);
 }
 

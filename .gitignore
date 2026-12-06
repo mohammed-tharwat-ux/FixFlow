@@ -1,10 +1,5 @@
 target/
 *.class
-*.jar
-lib/
-data/
-*.mv.db
-*.trace.db
 .idea/
 *.iml
 .vscode/
@@ -12,5 +7,8 @@ data/
 .project
 .classpath
 *.log
-.env
-*.env
+junit-platform-console-standalone-*.jar
+
+# large media
+*.mp4
+*.zip

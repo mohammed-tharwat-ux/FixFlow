@@ -1,0 +1,14 @@
+target/
+*.class
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+*.log
+junit-platform-console-standalone-*.jar
+
+# large media
+*.mp4
+*.zip
